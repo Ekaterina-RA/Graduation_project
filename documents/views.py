@@ -10,7 +10,6 @@ from .serializers import (
     DocumentReviewSerializer,
 )
 from .tasks import notify_admin_new_document, notify_user_document_reviewed
-from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiTypes
 from rest_framework.parsers import MultiPartParser, FormParser
 
 

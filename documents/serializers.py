@@ -1,3 +1,4 @@
+import os
 from rest_framework import serializers
 from .models import Document
 
@@ -26,17 +27,32 @@ class DocumentListSerializer(serializers.ModelSerializer):
 class DocumentUploadSerializer(serializers.ModelSerializer):
     """Сериализатор для загрузки документа"""
 
-    file = serializers.FileField(
-        help_text="Файл документа. Допустимые форматы: DWG, PDF, DOCX, XLSX, JPG. Макс. 100 МБ."
-    )
+    file = serializers.FileField(help_text="Файл документа. Форматы: DWG, PDF, DOCX, XLSX, JPG. Макс. 100 МБ.")
 
     class Meta:
         model = Document
         fields = ["id", "title", "description", "file"]
 
     def validate_file(self, value):
+        """Валидация файла — формат и размер"""
         if not value:
             raise serializers.ValidationError("Файл обязателен для загрузки")
+
+        # Проверка расширения
+        allowed_extensions = [".dwg", ".pdf", ".docx", ".xlsx", ".xls", ".jpg", ".jpeg"]
+        ext = os.path.splitext(value.name)[1].lower()
+        if ext not in allowed_extensions:
+            raise serializers.ValidationError(
+                f"Недопустимый формат файла: {ext}. " f'Разрешены: {", ".join(allowed_extensions)}'
+            )
+
+        # Проверка размера (100 МБ)
+        max_size = 100 * 1024 * 1024
+        if value.size > max_size:
+            raise serializers.ValidationError(
+                f"Размер файла не должен превышать 100 МБ. " f"Текущий размер: {value.size / (1024*1024):.1f} МБ"
+            )
+
         return value
 
 
